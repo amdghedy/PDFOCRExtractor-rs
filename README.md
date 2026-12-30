@@ -9,7 +9,11 @@ Single native binary, no .NET runtime, OCR pages processed in parallel.
 - Scans a folder (or one file) for PDFs matching a file-name prefix and a wildcard filter, optionally recursive.
 - Reads each page's text layer with pdfium; pages with too little text are rendered and OCR'd with Tesseract.
 - Extracts a document reference (default pattern `ur Ref.:`) and the subject block from page 1, ending at a signature line.
-- Writes an Excel workbook (Extracted Data + Structured Data sheets), two CSV files (pages and structured) and a JSON file.
+- Writes an Excel workbook (Processing Summary + Extracted Data + Structured Data sheets), two CSV files (pages and structured) and a JSON file.
+- Searches the extracted text for a phrase or regex across a folder (`search`).
+- Re-exports xlsx/csv/json from an earlier JSON result without re-running OCR (`export`).
+- Resumes a long run from an earlier JSON result, skipping files already done (`--resume`).
+- Optional run log file (`--log`).
 - Settings live in a JSON file that also holds the regex patterns, so the reference, subject and signature rules can be changed without rebuilding.
 
 ## Requirements
@@ -41,6 +45,15 @@ pdfocr scan --input ./pdfs --prefix SYS
 # Inspect a single PDF's text and parsed fields
 pdfocr preview --input ./pdfs/SYS-001.pdf
 
+# Search all matching PDFs for a phrase (or --regex pattern), case-insensitive
+pdfocr search --input ./pdfs --query "valve" --ignore-case
+
+# Re-write the outputs from a previous JSON result
+pdfocr export --input SYS_PDF_Extraction_20261230_120000.json --formats xlsx,csv
+
+# Resume an interrupted run: files already in the JSON are skipped and merged
+pdfocr extract --input ./pdfs --resume previous.json --log run.log
+
 # Settings file
 pdfocr config path
 pdfocr config init
@@ -63,7 +76,17 @@ pdfocr config show
 | `--dpi` | DPI hint passed to Tesseract |
 | `--pdfium`, `--tesseract`, `--tessdata` | Explicit paths |
 | `--config` | Use another settings file |
+| `--log` | Write a run log to this file |
+| `--resume` | Skip files already extracted in this earlier JSON result, merge it into the output |
 | `--list-only`, `--quiet` | List files only / quieter console output |
+
+### Search options
+
+`pdfocr search --input <folder|pdf> --query <text>` with `--regex`, `--ignore-case`, `--prefix`, `--filter`, `--recursive`/`--no-recursive`, `--lang`, `--force-ocr`, `--max-pages`, `--max-hits` (per file). Prints `relative-path:page:line: text` for each match.
+
+### Export options
+
+`pdfocr export --input results.json [--output out.xlsx|folder] [--formats xlsx,csv,json]` re-renders the outputs from a JSON file produced by `extract`.
 
 ### Settings file
 
@@ -78,7 +101,7 @@ Fields include `prefix`, `file_filter`, `recursive`, `ocr_language`, `ocr_dpi`, 
 - `src/scan.rs` - file discovery and wildcard matching
 - `src/extract.rs` - pdfium text layer, page rendering, Tesseract OCR via TSV, per-document result
 - `src/parse.rs` - reference and subject extraction
-- `src/export.rs` - Excel, CSV and JSON writers
+- `src/export.rs` - Excel (summary, pages, structured sheets), CSV and JSON writers
 - `.github/workflows/build.yml` - tests and build on push and pull request
 - `.github/workflows/release.yml` - Windows x64 build, bundles pdfium, publishes a GitHub release
 
