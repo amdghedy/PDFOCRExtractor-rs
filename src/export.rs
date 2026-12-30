@@ -14,6 +14,52 @@ pub fn write_xlsx(path: &Path, docs: &[DocResult]) -> Result<(), String> {
 
     {
         let sheet = workbook.add_worksheet();
+        sheet.set_name("Processing Summary").map_err(err)?;
+
+        let headers = [
+            "File Name",
+            "Relative Path",
+            "Status",
+            "Pages",
+            "Duration (ms)",
+            "Error",
+        ];
+        for (i, title) in headers.iter().enumerate() {
+            sheet
+                .write_string_with_format(0, i as u16, *title, &header)
+                .map_err(err)?;
+        }
+
+        for (i, doc) in docs.iter().enumerate() {
+            let row = i as u32 + 1;
+            sheet.write_string(row, 0, doc.file.as_str()).map_err(err)?;
+            sheet
+                .write_string(row, 1, doc.relative.as_str())
+                .map_err(err)?;
+            sheet
+                .write_string(row, 2, if doc.ok { "OK" } else { "Error" })
+                .map_err(err)?;
+            sheet
+                .write_number(row, 3, doc.pages.len() as f64)
+                .map_err(err)?;
+            sheet
+                .write_number(row, 4, doc.duration_ms as f64)
+                .map_err(err)?;
+            if let Some(message) = &doc.error {
+                sheet.write_string(row, 5, message.as_str()).map_err(err)?;
+            }
+        }
+
+        sheet.set_column_width(0, 28).map_err(err)?;
+        sheet.set_column_width(1, 32).map_err(err)?;
+        sheet.set_column_width(2, 10).map_err(err)?;
+        sheet.set_column_width(3, 8).map_err(err)?;
+        sheet.set_column_width(4, 14).map_err(err)?;
+        sheet.set_column_width(5, 60).map_err(err)?;
+    }
+
+    {
+        let sheet = workbook.add_worksheet();
         sheet.set_name("Extracted Data").map_err(err)?;
 
         let headers = [
