@@ -1,4 +1,10 @@
-# PDFOCRExtractor-rs
+<p align="center">
+  <img src="assets/logo.svg" width="128" height="128" alt="pdfocr logo">
+</p>
+
+<h1 align="center">pdfocr</h1>
+
+<p align="center">Fast Rust rebuild of PDFOCRExtractor: PDF text layer + Tesseract OCR, structured fields, Excel / CSV / JSON.</p>
 
 A fast command-line rebuild of PDFOCRExtractor in Rust. It scans a folder of PDFs, reads the PDF text layer with pdfium, falls back to OCR with Tesseract for scanned pages, pulls out the document reference and subject block, and writes Excel, CSV and JSON.
 
@@ -102,6 +108,7 @@ Fields include `prefix`, `file_filter`, `recursive`, `ocr_language`, `ocr_dpi`, 
 - `src/extract.rs` - pdfium text layer, page rendering, Tesseract OCR via TSV, per-document result
 - `src/parse.rs` - reference and subject extraction
 - `src/export.rs` - Excel (summary, pages, structured sheets), CSV and JSON writers
+- `assets/logo.svg`, `assets/logo-256.png` - project logo
 - `.github/workflows/build.yml` - tests and build on push and pull request
 - `.github/workflows/release.yml` - Windows x64 build, bundles pdfium, publishes a GitHub release
 
