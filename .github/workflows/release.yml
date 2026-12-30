@@ -24,8 +24,12 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-win-x64.tgz" -OutFile pdfium.tgz
-          tar -xzf pdfium.tgz
-          Copy-Item pdfium\bin\pdfium.dll target\release\pdfium.dll
+          New-Item -ItemType Directory -Force -Path pdfium | Out-Null
+          tar -xzf pdfium.tgz -C pdfium
+          $dll = Get-ChildItem -Path pdfium -Recurse -Filter pdfium.dll | Select-Object -First 1
+          if (-not $dll) { Get-ChildItem -Path pdfium -Recurse | Select-Object FullName; throw "pdfium.dll not found in the archive" }
+          Copy-Item $dll.FullName target\release\pdfium.dll
+          Write-Host "bundled $($dll.FullName)"
 
       - name: Smoke test
         shell: pwsh
