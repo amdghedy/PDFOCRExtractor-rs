@@ -1,0 +1,52 @@
+name: release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Bundle pdfium
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-win-x64.tgz" -OutFile pdfium.tgz
+          tar -xzf pdfium.tgz
+          Copy-Item pdfium\bin\pdfium.dll target\release\pdfium.dll
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          target\release\pdfocr.exe --help
+          target\release\pdfocr.exe scan --input .
+          target\release\pdfocr.exe config path
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\pdfocr.exe dist\pdfocr.exe
+          Copy-Item target\release\pdfium.dll dist\pdfium.dll
+          Copy-Item README.md dist\README.md
+          Compress-Archive -Path dist\* -DestinationPath pdfocr-win-x64.zip
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v0.1.${{ github.run_number }}"
+          gh release create $tag pdfocr-win-x64.zip --title "pdfocr $tag" --notes "Automated Windows x64 build of commit ${{ github.sha }}. Unzip and run pdfocr.exe. OCR pages need Tesseract installed (https://github.com/UB-Mannheim/tesseract/wiki) plus the .traineddata files for your languages."
