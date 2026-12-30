@@ -94,6 +94,45 @@ struct PendingOcr {
     image: PathBuf,
 }
 
+/// Tesseract next to the exe (bundled release), else on PATH.
+fn resolve_tesseract(cfg: &Config) -> String {
+    if let Some(path) = &cfg.tesseract_path {
+        return path.clone();
+    }
+    let exe_name = if cfg!(target_os = "windows") {
+        "tesseract.exe"
+    } else {
+        "tesseract"
+    };
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            for candidate in [dir.join("tesseract").join(exe_name), dir.join(exe_name)] {
+                if candidate.exists() {
+                    return candidate.to_string_lossy().to_string();
+                }
+            }
+        }
+    }
+    "tesseract".to_string()
+}
+
+/// Bundled tessdata folder next to the exe, else tesseract's own default.
+fn resolve_tessdata(cfg: &Config) -> Option<String> {
+    if let Some(dir) = &cfg.tessdata_dir {
+        return Some(dir.clone());
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            for candidate in [dir.join("tesseract").join("tessdata"), dir.join("tessdata")] {
+                if candidate.is_dir() {
+                    return Some(candidate.to_string_lossy().to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
 pub fn extract_file(
     pdfium: &Pdfium,
     cfg: &Config,
@@ -231,13 +270,10 @@ pub fn extract_file(
     }
 
     if !pending.is_empty() {
-        let tesseract = cfg
-            .tesseract_path
-            .clone()
-            .unwrap_or_else(|| "tesseract".to_string());
+        let tesseract = resolve_tesseract(cfg);
         let language = cfg.ocr_language.clone();
         let dpi = cfg.ocr_dpi;
-        let tessdata = cfg.tessdata_dir.clone();
+        let tessdata = resolve_tessdata(cfg);
 
         // OCR runs in parallel across pages; pdfium work stayed on this thread.
         let ocr_results: Vec<Result<(String, f32), String>> = pending

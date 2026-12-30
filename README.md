@@ -25,8 +25,8 @@ Single native binary, no .NET runtime, OCR pages processed in parallel.
 ## Requirements
 
 - Rust (to build) or the released exe
-- `pdfium.dll` (Windows) / `libpdfium.so` (Linux) / `libpdfium.dylib` (macOS): placed next to the executable, or passed with `--pdfium`, or installed on the system. The release zip already includes it for Windows.
-- Tesseract (only needed for pages that go through OCR), plus the `.traineddata` files for your languages (`eng`, `ara`, ...). Tesseract is looked up on PATH, or pass `--tesseract` and `--tessdata`.
+- `pdfium.dll` (Windows) / `libpdfium.so` (Linux) / `libpdfium.dylib` (macOS): placed next to the executable, or passed with `--pdfium`, or installed on the system. The Windows release zip already includes it.
+- Tesseract (only needed for pages that go through OCR), plus the `.traineddata` files for your languages (`eng`, `ara`, ...). The Windows release zip includes a `tesseract` folder with Tesseract and its training data; it is found automatically next to the exe. Otherwise Tesseract is looked up on PATH, or pass `--tesseract` and `--tessdata`.
 
 ## Build
 
@@ -110,7 +110,7 @@ Fields include `prefix`, `file_filter`, `recursive`, `ocr_language`, `ocr_dpi`, 
 - `src/export.rs` - Excel (summary, pages, structured sheets), CSV and JSON writers
 - `assets/logo.svg`, `assets/logo-256.png` - project logo
 - `.github/workflows/build.yml` - tests and build on push and pull request
-- `.github/workflows/release.yml` - Windows x64 build, bundles pdfium, publishes a GitHub release
+- `.github/workflows/release.yml` - Windows x64 build, bundles pdfium and Tesseract, publishes a GitHub release
 
 ## License
 
