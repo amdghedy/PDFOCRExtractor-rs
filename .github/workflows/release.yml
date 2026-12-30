@@ -49,12 +49,20 @@ jobs:
           Copy-Item target\release\pdfocr.exe dist\pdfocr.exe
           Copy-Item target\release\pdfium.dll dist\pdfium.dll
           Copy-Item README.md dist\README.md
-          $tess = (Get-Command tesseract | Select-Object -First 1).Source
-          $tessDir = Split-Path $tess -Parent
+
+          $tessDir = "C:\Program Files\Tesseract-OCR"
+          if (-not (Test-Path "$tessDir\tesseract.exe")) {
+            $found = Get-ChildItem -Path "C:\Program Files", "C:\ProgramData\chocolatey" -Recurse -Filter tesseract.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $found) { throw "tesseract.exe not found after install" }
+            $tessDir = $found.DirectoryName
+          }
           Write-Host "tesseract dir: $tessDir"
           New-Item -ItemType Directory -Force -Path dist\tesseract | Out-Null
           Copy-Item "$tessDir\*" dist\tesseract -Recurse -Force
+          Get-ChildItem dist\tesseract | Select-Object Name
+
           Compress-Archive -Path dist\* -DestinationPath pdfocr-win-x64.zip
+          Write-Host "zip size: $((Get-Item pdfocr-win-x64.zip).Length / 1MB) MB"
 
       - name: Create GitHub release
         shell: pwsh
@@ -62,4 +70,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "v0.1.${{ github.run_number }}"
-          gh release create $tag pdfocr-win-x64.zip --title "pdfocr $tag" --notes "Automated Windows x64 build of commit ${{ github.sha }}. Unzip and run pdfocr.exe. Includes pdfium.dll and a tesseract folder (Tesseract OCR + training data)."
+          gh release create $tag pdfocr-win-x64.zip --title "pdfocr $tag" --notes "Automated Windows x64 build of commit ${{ github.sha }}. Unzip and run pdfocr.exe. Includes pdfium.dll and a tesseract folder (Tesseract OCR + eng training data), found automatically next to the exe."
