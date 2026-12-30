@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="pdfocr logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d283a"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <g filter="url(#shadow)">
+    <path d="M136 120a24 24 0 0 1 24-24h168l48 48v248a24 24 0 0 1-24 24H160a24 24 0 0 1-24-24z" fill="#f8fafc"/>
+    <path d="M328 96v34a14 14 0 0 0 14 14h34z" fill="#cbd5e1"/>
+  </g>
+
+  <g fill="#94a3b8">
+    <rect x="166" y="176" width="132" height="14" rx="7"/>
+    <rect x="166" y="206" width="182" height="14" rx="7"/>
+    <rect x="166" y="236" width="150" height="14" rx="7"/>
+  </g>
+  <g fill="#cbd5e1">
+    <rect x="166" y="284" width="110" height="10" rx="5"/>
+    <rect x="166" y="306" width="178" height="10" rx="5"/>
+    <rect x="166" y="328" width="96" height="10" rx="5"/>
+    <rect x="166" y="350" width="140" height="10" rx="5"/>
+  </g>
+
+  <g fill="none" stroke="url(#accent)" stroke-width="12" stroke-linecap="round">
+    <path d="M112 178v-44a22 22 0 0 1 22-22h44"/>
+    <path d="M400 178v-44a22 22 0 0 0-22-22h-44"/>
+    <path d="M112 334v44a22 22 0 0 0 22 22h44"/>
+    <path d="M400 334v44a22 22 0 0 1-22 22h-44"/>
+  </g>
+
+  <g>
+    <circle cx="388" cy="388" r="64" fill="#0f172a"/>
+    <circle cx="388" cy="388" r="64" fill="none" stroke="url(#accent)" stroke-width="10"/>
+    <g fill="#22c55e">
+      <rect x="352" y="356" width="26" height="22" rx="5"/>
+      <rect x="385" y="356" width="26" height="22" rx="5"/>
+      <rect x="418" y="356" width="26" height="22" rx="5"/>
+      <rect x="352" y="386" width="26" height="22" rx="5"/>
+      <rect x="385" y="386" width="26" height="22" rx="5" fill="#38bdf8"/>
+      <rect x="418" y="386" width="26" height="22" rx="5"/>
+      <rect x="352" y="416" width="26" height="22" rx="5"/>
+      <rect x="385" y="416" width="26" height="22" rx="5"/>
+      <rect x="418" y="416" width="26" height="22" rx="5"/>
+    </g>
+  </g>
+</svg>
