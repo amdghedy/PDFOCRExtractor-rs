@@ -116,21 +116,34 @@ fn resolve_tesseract(cfg: &Config) -> String {
     "tesseract".to_string()
 }
 
-/// Bundled tessdata folder next to the exe, else tesseract's own default.
+/// Tessdata folder: settings, then the folders this tool and the Windows build use
+/// (C:\tessdata first on Windows), then tesseract's own default.
 fn resolve_tessdata(cfg: &Config) -> Option<String> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+
     if let Some(dir) = &cfg.tessdata_dir {
-        return Some(dir.clone());
+        candidates.push(PathBuf::from(dir));
     }
+
+    if cfg!(target_os = "windows") {
+        candidates.push(PathBuf::from(r"C:\tessdata"));
+    }
+
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            for candidate in [dir.join("tesseract").join("tessdata"), dir.join("tessdata")] {
-                if candidate.is_dir() {
-                    return Some(candidate.to_string_lossy().to_string());
-                }
-            }
+            candidates.push(dir.join("tesseract").join("tessdata"));
+            candidates.push(dir.join("tessdata"));
         }
     }
-    None
+
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("tessdata"));
+    }
+
+    candidates
+        .into_iter()
+        .find(|p| p.is_dir())
+        .map(|p| p.to_string_lossy().to_string())
 }
 
 pub fn extract_file(
