@@ -2,12 +2,12 @@ use crate::config::{sanitize, Config};
 use crate::parse;
 use pdfium_render::prelude::*;
 use rayon::prelude::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PageText {
     pub page: u32,
     pub text: String,
@@ -15,9 +15,10 @@ pub struct PageText {
     pub source: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DocResult {
     pub file: String,
+    pub size_bytes: u64,
     pub relative: String,
     pub ok: bool,
     pub error: Option<String>,
@@ -101,6 +102,7 @@ pub fn extract_file(
     work_dir: &Path,
 ) -> DocResult {
     let start = Instant::now();
+    let size_bytes = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
     let file_name = path
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
@@ -112,6 +114,7 @@ pub fn extract_file(
 
     let mut result = DocResult {
         file: file_name,
+        size_bytes,
         relative: relative.to_string(),
         ok: false,
         error: None,
